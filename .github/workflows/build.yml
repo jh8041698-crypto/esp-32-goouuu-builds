@@ -32,14 +32,12 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/bmorcelli/Launcher.git launcher_repo
           git clone --depth 1 https://github.com/pr3y/Bruce.git bruce_repo
-          # Fix KeyError: 'tool-esptoolpy' on espressif32 >= 9.0.0 where it was renamed to tool-esptool
           if [ -f launcher_repo/support_files/merge.py ]; then
             sed -i 's/get_package_dir("tool-esptoolpy")/get_package_dir("tool-esptool")/g' launcher_repo/support_files/merge.py
           fi
 
       - name: Create custom pins_arduino.h and PlatformIO environments
         run: |
-          # Define the shared Goouuu ESP32-S3 N16R8 pinout
           cat << 'EOF' > /tmp/goouuu_pins.h
           #pragma once
           #include <stdint.h>
@@ -48,7 +46,6 @@ jobs:
           #define NUM_ANALOG_INPUTS 20
           #endif
 
-          // Display (2.8" ILI9341 240x320 SPI TFT)
           #define TFT_DISPLAY_DRIVER_N 4
           #define TFT_ROTATION         1
           #define TFT_IPS              0
@@ -68,7 +65,6 @@ jobs:
           #define HAS_SCREEN           1
           #define ROTATION             1
 
-          // Touchscreen (XPT2046)
           #define HAS_TOUCH   1
           #define TOUCH_CS    1
           #define TOUCH_CLK   42
@@ -76,7 +72,6 @@ jobs:
           #define TOUCH_MISO  41
           #define TOUCH_IRQ   -1
 
-          // Tactile Buttons (S1-S4, active LOW with internal pull-up)
           #define HAS_BTN     1
           #define UP_BTN      38
           #define DW_BTN      39
@@ -85,7 +80,6 @@ jobs:
           #define BTN_ACT     LOW
           #define BTN_ALIAS   "Goouuu"
 
-          // CC1101 Sub-GHz Module (433 MHz SPI)
           #define USE_CC1101_VIA_SPI 1
           #define CC1101_CS_PIN      15
           #define CC1101_SCK_PIN     18
@@ -94,7 +88,6 @@ jobs:
           #define CC1101_GDO0_PIN    16
           #define CC1101_SS_PIN      15
 
-          // PN532 NFC Module (I2C)
           #define SDA           4
           #define SCL           5
           #define GROVE_SDA     4
@@ -104,7 +97,6 @@ jobs:
           #define PN532_I2C_SDA 4
           #define PN532_I2C_SCL 5
 
-          // SD Card Slot (SPI)
           #define SDCARD_CS    10
           #define SDCARD_MOSI  11
           #define SDCARD_SCK   12
@@ -114,7 +106,6 @@ jobs:
           #define SD_SCK       12
           #define SD_MISO      13
 
-          // Standard ESP32-S3 SPI/I2C defaults mapped to your hardware
           static const uint8_t SS   = 10;
           static const uint8_t MOSI = 11;
           static const uint8_t MISO = 13;
@@ -123,14 +114,12 @@ jobs:
           static const uint8_t RX   = 44;
           EOF
 
-          # Inject pins_arduino.h into both repos under boards/esp32-s3-goouuu/
           for repo in launcher_repo bruce_repo; do
             mkdir -p "$repo/boards/esp32-s3-goouuu"
             cp /tmp/goouuu_pins.h "$repo/boards/esp32-s3-goouuu/pins_arduino.h"
             cp /tmp/goouuu_pins.h "$repo/include/goouuu_pins.h" 2>/dev/null || true
           done
 
-          # Append custom environment to Launcher's platformio.ini
           cat << 'EOF' >> launcher_repo/platformio.ini
 
           [env:esp32-s3-goouuu]
@@ -205,4 +194,108 @@ jobs:
             -DI2C_SDA=4
             -DI2C_SCL=5
             -DCC1101_CS_PIN=15
-            -DCC
+            -DCC1101_SCK_PIN=18
+            -DCC1101_MOSI_PIN=17
+            -DCC1101_MISO_PIN=8
+            -DCC1101_GDO0_PIN=16
+            -DGOOUUU_S3=1
+            -Iboards/esp32-s3-goouuu
+          EOF
+
+          cat << 'EOF' >> bruce_repo/platformio.ini
+
+          [env:esp32-s3-goouuu]
+          platform = espressif32
+          board = esp32-s3-devkitc-1
+          framework = arduino
+          board_build.arduino.memory_type = qio_opi
+          board_build.flash_mode = qio
+          board_build.psram_type = opi
+          board_upload.flash_size = 16MB
+          board_build.partitions = custom_16Mb.csv
+          build_flags =
+            ${env.build_flags}
+            -DBOARD_HAS_PSRAM
+            -DARDUINO_USB_MODE=1
+            -DARDUINO_USB_CDC_ON_BOOT=1
+            -DUSER_SETUP_LOADED=1
+            -DILI9341_DRIVER=1
+            -DTFT_DISPLAY_DRIVER_N=4
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
+            -DTFT_WIDTH=240
+            -DTFT_HEIGHT=320
+            -DTFT_MOSI=45
+            -DTFT_MISO=46
+            -DTFT_SCLK=3
+            -DTFT_CS=14
+            -DTFT_DC=47
+            -DTFT_RST=21
+            -DTFT_BL=-1
+            -DTOUCH_CS=1
+            -DTOUCH_CLK=42
+            -DTOUCH_MOSI=2
+            -DTOUCH_MISO=41
+            -DTOUCH_IRQ=-1
+            -DHAS_TOUCH=1
+            -DHAS_SCREEN=1
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
+            -DSDCARD_CS=10
+            -DSDCARD_MOSI=11
+            -DSDCARD_SCK=12
+            -DSDCARD_MISO=13
+            -DSD_CS=10
+            -DSD_MOSI=11
+            -DSD_SCK=12
+            -DSD_MISO=13
+            -DI2C_SDA=4
+            -DI2C_SCL=5
+            -DSDA=4
+            -DSCL=5
+            -DUSE_CC1101_VIA_SPI=1
+            -DCC1101_CS_PIN=15
+            -DCC1101_SCK_PIN=18
+            -DCC1101_MOSI_PIN=17
+            -DCC1101_MISO_PIN=8
+            -DCC1101_GDO0_PIN=16
+            -DGOOUUU_S3=1
+            -Iboards/esp32-s3-goouuu
+          EOF
+
+      - name: Compile Launcher (Full 16MB merged binary)
+        working-directory: launcher_repo
+        run: |
+          pio run -e esp32-s3-goouuu
+          BUILD_DIR=".pio/build/esp32-s3-goouuu"
+          mkdir -p ../dist
+          cp "$BUILD_DIR/firmware.bin" ../dist/launcher_app.bin
+          python -m esptool --chip esp32s3 merge_bin \
+            -o ../dist/launcher.bin \
+            --flash_mode qio --flash_freq 80m --flash_size 16MB \
+            0x0 "$BUILD_DIR/bootloader.bin" \
+            0x8000 "$BUILD_DIR/partitions.bin" \
+            0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
+            0x10000 "$BUILD_DIR/firmware.bin" || cp "$BUILD_DIR/firmware.bin" ../dist/launcher.bin
+
+      - name: Compile Bruce (SD card app binary)
+        working-directory: bruce_repo
+        run: |
+          pio run -e esp32-s3-goouuu
+          mkdir -p ../dist
+          cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
+
+      - name: Upload compiled binaries as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-s3-goouuu-firmware
+          path: dist/*.bin
+          retention-days: 14
