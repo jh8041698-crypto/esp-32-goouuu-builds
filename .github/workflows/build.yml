@@ -32,6 +32,10 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/bmorcelli/Launcher.git launcher_repo
           git clone --depth 1 https://github.com/pr3y/Bruce.git bruce_repo
+          # Fix KeyError: 'tool-esptoolpy' on espressif32 >= 9.0.0 where it was renamed to tool-esptool
+          if [ -f launcher_repo/support_files/merge.py ]; then
+            sed -i 's/get_package_dir("tool-esptoolpy")/get_package_dir("tool-esptool")/g' launcher_repo/support_files/merge.py
+          fi
 
       - name: Create custom pins_arduino.h and PlatformIO environments
         run: |
@@ -84,12 +88,12 @@ jobs:
           #define CC1101_SS_PIN      15
 
           // PN532 NFC Module (I2C)
-          #define SDA          4
-          #define SCL          5
-          #define GROVE_SDA    4
-          #define GROVE_SCL    5
-          #define I2C_SDA      4
-          #define I2C_SCL      5
+          #define SDA           4
+          #define SCL           5
+          #define GROVE_SDA     4
+          #define GROVE_SCL     5
+          #define I2C_SDA       4
+          #define I2C_SCL       5
           #define PN532_I2C_SDA 4
           #define PN532_I2C_SCL 5
 
