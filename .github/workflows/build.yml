@@ -15,10 +15,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install PlatformIO CLI
+      - name: Install PlatformIO CLI and esptool
         run: |
           pip install --upgrade pip
-          pip install platformio
+          pip install platformio esptool
 
       - name: Cache PlatformIO
         uses: actions/cache@v4
