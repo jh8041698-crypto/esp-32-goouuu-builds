@@ -45,34 +45,23 @@ jobs:
           if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
           fi
-          if [ -f bruce_repo/src/modules/ble/BLE_Suite.cpp ]; then
-            sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
-            sed -i 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
-            sed -i 's/pAdvertising->addServiceUUID(/\/\/ pAdvertising->addServiceUUID(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
-            sed -i 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
-            sed -i 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
-          fi
-          if [ -f bruce_repo/src/modules/ble_api/ble_api.cpp ]; then
-            sed -i 's/BLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-            sed -i 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-            sed -i 's/pAdvertising->addServiceUUID(/\/\/ pAdvertising->addServiceUUID(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-            sed -i 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-            sed -i 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-            sed -i 's/pAdvertising->enableScanResponse(/\/\/ pAdvertising->enableScanResponse(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-            sed -i 's/pAdvertising->start();/pAdvertising->start(0);/g' bruce_repo/src/modules/ble_api/ble_api.cpp
-          fi
-          if [ -f bruce_repo/src/modules/ble_api/services/BLESerialService.cpp ]; then
-            sed -i 's/pServer->getAdvertising()->addServiceUUID(/\/\/ pServer->getAdvertising()->addServiceUUID(/g' bruce_repo/src/modules/ble_api/services/BLESerialService.cpp
-          fi
-          if [ -f bruce_repo/src/modules/ble_api/services/BatteryService.cpp ]; then
-            sed -i 's/pServer->getAdvertising()->addServiceUUID(/\/\/ pServer->getAdvertising()->addServiceUUID(/g' bruce_repo/src/modules/ble_api/services/BatteryService.cpp
-          fi
-          # Proactive sweeps across bruce_repo/src for IDF 5.x / NimBLE 2.5.1 breakages
+          # Repo-wide sweeps across bruce_repo/src for IDF 5.x / NimBLE 2.5.1 breakages
           find bruce_repo/src -type f \( -name "*.cpp" -o -name "*.c" -o -name "*.h" \) -exec sed -i \
             -e 's/^\([[:space:]]*\)\(.*\.flags\.io_loop_back\)/\1\/\/ \2/g' \
             -e 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' \
             -e 's/#include <esp_ping.h>/#include <ping\/ping_sock.h>/g' \
-            -e 's/->getAdvertising()->start();/->getAdvertising()->start(0);/g' {} +
+            -e 's/->getAdvertising()->start();/->getAdvertising()->start(0);/g' \
+            -e 's/BLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' \
+            -e 's/NimBLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' \
+            -e 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' \
+            -e 's/pAdvertising->addServiceUUID(/\/\/ pAdvertising->addServiceUUID(/g' \
+            -e 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' \
+            -e 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' \
+            -e 's/pAdvertising->enableScanResponse(/\/\/ pAdvertising->enableScanResponse(/g' \
+            -e 's/pAdvertising->setScanResponse(/\/\/ pAdvertising->setScanResponse(/g' \
+            -e 's/pAdvertising->setMinPreferred(/\/\/ pAdvertising->setMinPreferred(/g' \
+            -e 's/pAdvertising->start();/pAdvertising->start(0);/g' \
+            -e 's/^\([[:space:]]*\)\(.*->getAdvertising()->addServiceUUID(\)/\1\/\/ \2/g' {} +
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
