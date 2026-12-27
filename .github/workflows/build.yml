@@ -31,7 +31,7 @@ jobs:
       - name: Clone Launcher and Bruce repositories
         run: |
           git clone --depth 1 https://github.com/bmorcelli/Launcher.git launcher_repo
-          git clone --depth 1 https://github.com/pr3y/Bruce.git bruce_repo
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/pr3y/Bruce.git bruce_repo
           if [ -f launcher_repo/support_files/merge.py ]; then
             sed -i 's/get_package_dir("tool-esptoolpy")/get_package_dir("tool-esptool")/g' launcher_repo/support_files/merge.py
           fi
@@ -280,72 +280,4 @@ jobs:
           with open("bruce_repo/platformio.ini", "a") as f:
               f.write(bruce_ini)
 
-      - name: Compile Launcher (Full 16MB merged binary)
-        working-directory: launcher_repo
-        env:
-          PLATFORMIO_BUILD_FLAGS: >-
-            -fno-lto
-            -DTFT_DISPLAY_DRIVER_N=4
-            -DTFT_ROTATION=1
-            -DTFT_IPS=0
-            -DTFT_COL_OFS1=0
-            -DTFT_ROW_OFS1=0
-            -DTFT_COL_OFS2=0
-            -DTFT_ROW_OFS2=0
-            -DTFT_WIDTH=240
-            -DTFT_HEIGHT=320
-            -DTFT_RST=21
-            -DHAS_BTN=1
-            -DUP_BTN=38
-            -DDW_BTN=39
-            -DSEL_BTN=40
-            -DBK_BTN=37
-            -DBTN_ACT=LOW
-        run: |
-          pio run -e esp32-s3-goouuu || true
-          BUILD_DIR=".pio/build/esp32-s3-goouuu"
-          mkdir -p ../dist
-          cp "$BUILD_DIR/firmware.bin" ../dist/launcher_app.bin
-          if [ -f "Launcher-esp32-s3-goouuu.bin" ]; then
-            cp "Launcher-esp32-s3-goouuu.bin" ../dist/launcher.bin
-          else
-            python -m esptool --chip esp32s3 merge_bin \
-              -o ../dist/launcher.bin \
-              --flash_mode qio --flash_freq 80m --flash_size 16MB \
-              0x0 "$BUILD_DIR/bootloader.bin" \
-              0x8000 "$BUILD_DIR/partitions.bin" \
-              0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
-              0x10000 "$BUILD_DIR/firmware.bin" || cp "$BUILD_DIR/firmware.bin" ../dist/launcher.bin
-          fi
-
-      - name: Compile Bruce (SD card app binary)
-        working-directory: bruce_repo
-        env:
-          PLATFORMIO_BUILD_FLAGS: >-
-            -DTFT_DISPLAY_DRIVER_N=4
-            -DTFT_ROTATION=1
-            -DTFT_IPS=0
-            -DTFT_COL_OFS1=0
-            -DTFT_ROW_OFS1=0
-            -DTFT_COL_OFS2=0
-            -DTFT_ROW_OFS2=0
-            -DTFT_WIDTH=240
-            -DTFT_HEIGHT=320
-            -DTFT_RST=21
-            -DHAS_BTN=1
-            -DUP_BTN=38
-            -DDW_BTN=39
-            -DSEL_BTN=40
-            -DBK_BTN=37
-            -DBTN_ACT=LOW
-        run: |
-          pio run -e esp32-s3-goouuu
-          mkdir -p ../dist
-          cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
-
-      - name: Upload compiled binaries as artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: esp32-s3-goouuu-firmware
-          path: dist/*.bin
-          retention-days: 14
+      - name: Compile Launcher (Full 1
