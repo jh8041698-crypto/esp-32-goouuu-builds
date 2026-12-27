@@ -192,6 +192,7 @@ jobs:
             -DTFT_RST=21
             -DTFT_BL=-1
             -DTOUCH_CS=1
+            -DHAS_BTN=1
             -DUP_BTN=38
             -DDW_BTN=39
             -DSEL_BTN=40
@@ -295,6 +296,12 @@ jobs:
             -DTFT_WIDTH=240
             -DTFT_HEIGHT=320
             -DTFT_RST=21
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
         run: |
           pio run -e esp32-s3-goouuu
           BUILD_DIR=".pio/build/esp32-s3-goouuu"
@@ -322,6 +329,12 @@ jobs:
             -DTFT_WIDTH=240
             -DTFT_HEIGHT=320
             -DTFT_RST=21
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
         run: |
           pio run -e esp32-s3-goouuu
           mkdir -p ../dist
