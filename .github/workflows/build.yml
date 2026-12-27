@@ -58,6 +58,23 @@ jobs:
             sed -i 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
             sed -i 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
           fi
+          if [ -f bruce_repo/src/modules/ble_api/ble_api.cpp ]; then
+            sed -i 's/BLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+            sed -i 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+            sed -i 's/pAdvertising->addServiceUUID(/\/\/ pAdvertising->addServiceUUID(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+            sed -i 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+            sed -i 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+            sed -i 's/pAdvertising->start();/pAdvertising->start(0);/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+          fi
+          if [ -f bruce_repo/src/modules/ble_api/services/BLESerialService.cpp ]; then
+            sed -i 's/pServer->getAdvertising()->addServiceUUID(/\/\/ pServer->getAdvertising()->addServiceUUID(/g' bruce_repo/src/modules/ble_api/services/BLESerialService.cpp
+          fi
+          if [ -f bruce_repo/src/modules/ble_api/services/BatteryService.cpp ]; then
+            sed -i 's/pServer->getAdvertising()->addServiceUUID(/\/\/ pServer->getAdvertising()->addServiceUUID(/g' bruce_repo/src/modules/ble_api/services/BatteryService.cpp
+          fi
+          if [ -f bruce_repo/src/modules/ethernet/ARPScanner.cpp ]; then
+            sed -i 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' bruce_repo/src/modules/ethernet/ARPScanner.cpp
+          fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
