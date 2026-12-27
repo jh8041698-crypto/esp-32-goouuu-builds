@@ -45,6 +45,9 @@ jobs:
           if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
           fi
+          if [ -f bruce_repo/src/modules/bjs_interpreter/ble_js.cpp ]; then
+            sed -i 's/pServer->getAdvertising()->start();/pServer->getAdvertising()->start(0);/g' bruce_repo/src/modules/bjs_interpreter/ble_js.cpp
+          fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
