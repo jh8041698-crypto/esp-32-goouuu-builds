@@ -37,8 +37,8 @@ jobs:
           fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
+        shell: python3 {0}
         run: |
-          python3 -c '
           import os
 
           partitions = """# Name,   Type, SubType, Offset,  Size, Flags
@@ -117,4 +117,66 @@ jobs:
           #define SD_MISO      13
 
           static const uint8_t SS   = 10;
-          static const uint8_t MOSI = 1
+          static const uint8_t MOSI = 11;
+          static const uint8_t MISO = 13;
+          static const uint8_t SCK  = 12;
+          static const uint8_t TX   = 43;
+          static const uint8_t RX   = 44;
+          """
+
+          input_cpp = """#include <Arduino.h>
+
+          __attribute__((weak)) void InputHandler() {
+            static bool initialized = false;
+            if (!initialized) {
+              pinMode(UP_BTN, INPUT_PULLUP);
+              pinMode(DW_BTN, INPUT_PULLUP);
+              pinMode(SEL_BTN, INPUT_PULLUP);
+              pinMode(BK_BTN, INPUT_PULLUP);
+              initialized = true;
+            }
+          }
+          """
+
+          launcher_ini = """
+          [env:esp32-s3-goouuu]
+          platform = espressif32
+          board = esp32-s3-devkitc-1
+          framework = arduino
+          board_build.arduino.memory_type = qio_opi
+          board_build.flash_mode = qio
+          board_build.psram_type = opi
+          board_upload.flash_size = 16MB
+          board_build.partitions = goouuu_16MB.csv
+          build_unflags = -flto
+          build_flags =
+            ${env.build_flags}
+            -fno-lto
+            -DBOARD_HAS_PSRAM
+            -DARDUINO_USB_MODE=1
+            -DARDUINO_USB_CDC_ON_BOOT=1
+            -DUSER_SETUP_LOADED=1
+            -DILI9341_DRIVER=1
+            -DTFT_DISPLAY_DRIVER_N=4
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
+            -DTFT_WIDTH=240
+            -DTFT_HEIGHT=320
+            -DTFT_MOSI=45
+            -DTFT_MISO=46
+            -DTFT_SCLK=3
+            -DTFT_CS=14
+            -DTFT_DC=47
+            -DTFT_RST=21
+            -DTFT_BL=-1
+            -DTOUCH_CS=1
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT
