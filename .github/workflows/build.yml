@@ -53,6 +53,7 @@ jobs:
           pins = """#pragma once
           #include <stdint.h>
 
+          #define TFT_DATABUS_N        0
           #define TFT_DISPLAY_DRIVER_N 4
           #define TFT_ROTATION         1
           #define TFT_IPS              0
@@ -142,6 +143,7 @@ jobs:
             -DARDUINO_USB_CDC_ON_BOOT=1
             -DUSER_SETUP_LOADED=1
             -DILI9341_DRIVER=1
+            -DTFT_DATABUS_N=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
             -DTFT_IPS=0
@@ -190,6 +192,9 @@ jobs:
           board_build.psram_type = opi
           board_upload.flash_size = 16MB
           board_build.partitions = goouuu_16MB.csv
+          lib_deps =
+            ${env.lib_deps}
+            moononournation/GFX Library for Arduino
           build_flags =
             ${env.build_flags}
             -DBOARD_HAS_PSRAM
@@ -197,6 +202,7 @@ jobs:
             -DARDUINO_USB_CDC_ON_BOOT=1
             -DUSER_SETUP_LOADED=1
             -DILI9341_DRIVER=1
+            -DTFT_DATABUS_N=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
             -DTFT_IPS=0
@@ -246,6 +252,7 @@ jobs:
             -DCC1101_GDO0_PIN=16
             -DGOOUUU_S3=1
             -Iboards/esp32-s3-goouuu
+            -I/home/runner/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/mbedtls/mbedtls/include
           """
 
           for repo in ["launcher_repo", "bruce_repo"]:
@@ -270,6 +277,7 @@ jobs:
         env:
           PLATFORMIO_BUILD_FLAGS: >-
             -fno-lto
+            -DTFT_DATABUS_N=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
             -DTFT_IPS=0
@@ -307,6 +315,7 @@ jobs:
         working-directory: bruce_repo
         env:
           PLATFORMIO_BUILD_FLAGS: >-
+            -DTFT_DATABUS_N=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
             -DTFT_IPS=0
