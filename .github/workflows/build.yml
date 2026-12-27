@@ -151,8 +151,18 @@ jobs:
           with open("bruce_repo/include/mbedtls/ctr_drbg.h", "w") as f:
               f.write(ctr_drbg_stub)
 
+          ecdh_stub = """#pragma once
+          #include <stdint.h>
+          #include <stddef.h>
+          typedef struct mbedtls_ecdh_context { int dummy; } mbedtls_ecdh_context;
+          static inline void mbedtls_ecdh_init(mbedtls_ecdh_context *ctx) { (void)ctx; }
+          static inline void mbedtls_ecdh_free(mbedtls_ecdh_context *ctx) { (void)ctx; }
+          """
+          with open("bruce_repo/include/mbedtls/ecdh.h", "w") as f:
+              f.write(ecdh_stub)
+
           # Verified forwarding wrappers for IDF 5.x headers moved to mbedtls/private/
-          for hdr in ["gcm.h", "cipher.h", "ecdh.h"]:
+          for hdr in ["gcm.h", "cipher.h"]:
               with open(f"bruce_repo/include/mbedtls/{hdr}", "w") as f:
                   f.write(f"#pragma once\n#include <mbedtls/private/{hdr}>\n")
 
