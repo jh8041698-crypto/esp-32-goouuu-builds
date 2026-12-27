@@ -36,7 +36,7 @@ jobs:
             sed -i 's/get_package_dir("tool-esptoolpy")/get_package_dir("tool-esptool")/g' launcher_repo/support_files/merge.py
           fi
 
-      - name: Create custom pins_arduino.h, partitions, and PlatformIO environments
+      - name: Create custom pins_arduino.h, partitions, InputHandler, and PlatformIO environments
         run: |
           cat << 'EOF' > /tmp/goouuu_16MB.csv
           # Name,   Type, SubType, Offset,  Size, Flags
@@ -129,6 +129,23 @@ jobs:
             cp /tmp/goouuu_pins.h "$repo/include/goouuu_pins.h" 2>/dev/null || true
             cp /tmp/goouuu_16MB.csv "$repo/goouuu_16MB.csv"
           done
+
+          # Provide weak InputHandler() for Launcher so the linker doesn't fail
+          cat << 'EOF' > launcher_repo/src/goouuu_input.cpp
+          #include <Arduino.h>
+          #include "goouuu_pins.h"
+
+          __attribute__((weak)) void InputHandler() {
+            static bool initialized = false;
+            if (!initialized) {
+              pinMode(UP_BTN, INPUT_PULLUP);
+              pinMode(DW_BTN, INPUT_PULLUP);
+              pinMode(SEL_BTN, INPUT_PULLUP);
+              pinMode(BK_BTN, INPUT_PULLUP);
+              initialized = true;
+            }
+          }
+          EOF
 
           cat << 'EOF' >> launcher_repo/platformio.ini
 
@@ -275,74 +292,4 @@ jobs:
             -DUSE_CC1101_VIA_SPI=1
             -DCC1101_CS_PIN=15
             -DCC1101_SCK_PIN=18
-            -DCC1101_MOSI_PIN=17
-            -DCC1101_MISO_PIN=8
-            -DCC1101_GDO0_PIN=16
-            -DGOOUUU_S3=1
-            -Iboards/esp32-s3-goouuu
-          EOF
-
-      - name: Compile Launcher (Full 16MB merged binary)
-        working-directory: launcher_repo
-        env:
-          PLATFORMIO_BUILD_FLAGS: >-
-            -DTFT_DISPLAY_DRIVER_N=4
-            -DTFT_ROTATION=1
-            -DTFT_IPS=0
-            -DTFT_COL_OFS1=0
-            -DTFT_ROW_OFS1=0
-            -DTFT_COL_OFS2=0
-            -DTFT_ROW_OFS2=0
-            -DTFT_WIDTH=240
-            -DTFT_HEIGHT=320
-            -DTFT_RST=21
-            -DHAS_BTN=1
-            -DUP_BTN=38
-            -DDW_BTN=39
-            -DSEL_BTN=40
-            -DBK_BTN=37
-            -DBTN_ACT=LOW
-        run: |
-          pio run -e esp32-s3-goouuu
-          BUILD_DIR=".pio/build/esp32-s3-goouuu"
-          mkdir -p ../dist
-          cp "$BUILD_DIR/firmware.bin" ../dist/launcher_app.bin
-          python -m esptool --chip esp32s3 merge_bin \
-            -o ../dist/launcher.bin \
-            --flash_mode qio --flash_freq 80m --flash_size 16MB \
-            0x0 "$BUILD_DIR/bootloader.bin" \
-            0x8000 "$BUILD_DIR/partitions.bin" \
-            0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
-            0x10000 "$BUILD_DIR/firmware.bin" || cp "$BUILD_DIR/firmware.bin" ../dist/launcher.bin
-
-      - name: Compile Bruce (SD card app binary)
-        working-directory: bruce_repo
-        env:
-          PLATFORMIO_BUILD_FLAGS: >-
-            -DTFT_DISPLAY_DRIVER_N=4
-            -DTFT_ROTATION=1
-            -DTFT_IPS=0
-            -DTFT_COL_OFS1=0
-            -DTFT_ROW_OFS1=0
-            -DTFT_COL_OFS2=0
-            -DTFT_ROW_OFS2=0
-            -DTFT_WIDTH=240
-            -DTFT_HEIGHT=320
-            -DTFT_RST=21
-            -DHAS_BTN=1
-            -DUP_BTN=38
-            -DDW_BTN=39
-            -DSEL_BTN=40
-            -DBK_BTN=37
-            -DBTN_ACT=LOW
-        run: |
-          pio run -e esp32-s3-goouuu
-          mkdir -p ../dist
-          cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
-
-      - name: Upload compiled binaries as artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: esp32-s3-goouuu-firmware
-          path: dist/*.bin
-          retention-days: 14
+            -DCC1101_MOSI_PIN=
