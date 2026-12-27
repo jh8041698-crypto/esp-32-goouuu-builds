@@ -45,7 +45,6 @@ jobs:
           if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
           fi
-          # Repo-wide sweeps across bruce_repo/src for IDF 5.x / NimBLE 2.5.1 breakages
           find bruce_repo/src -type f \( -name "*.cpp" -o -name "*.c" -o -name "*.h" \) -exec sed -i \
             -e 's/^\([[:space:]]*\)\(.*\.flags\.io_loop_back\)/\1\/\/ \2/g' \
             -e 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' \
@@ -106,6 +105,8 @@ jobs:
                   f.write('#include "ble_spam.h"\nvoid ibeacon(const char*, const char*, int) {}\n')
 
           os.makedirs("bruce_repo/include/mbedtls", exist_ok=True)
+
+          # Fallback stubs for headers that may not exist in private/
           aes_stub = """#pragma once
           #include <stdint.h>
           #include <stddef.h>
@@ -151,12 +152,15 @@ jobs:
           with open("bruce_repo/include/mbedtls/ctr_drbg.h", "w") as f:
               f.write(ctr_drbg_stub)
 
-          # Forward to the real IDF 5.x MbedTLS private headers
-          with open("bruce_repo/include/mbedtls/gcm.h", "w") as f:
-              f.write("#pragma once\n#include <mbedtls/private/gcm.h>\n")
-
-          with open("bruce_repo/include/mbedtls/cipher.h", "w") as f:
-              f.write("#pragma once\n#include <mbedtls/private/cipher.h>\n")
+          # Forward all known moved IDF 5.x MbedTLS private headers
+          for hdr in [
+              "gcm.h", "cipher.h", "ecdh.h", "ecp.h", "ecdsa.h", "bignum.h",
+              "rsa.h", "dh.h", "dhm.h", "sha1.h", "sha256.h", "sha512.h",
+              "md.h", "chacha20.h", "chachapoly.h", "poly1305.h", "hmac_drbg.h",
+              "cmac.h", "ccm.h", "des.h", "camellia.h", "aria.h", "nist_kw.h"
+          ]:
+              with open(f"bruce_repo/include/mbedtls/{hdr}", "w") as f:
+                  f.write(f"#pragma once\n#include <mbedtls/private/{hdr}>\n")
 
           partitions = "# Name,   Type, SubType, Offset,  Size, Flags\nnvs,      data, nvs,     0x9000,  0x5000,\notadata,  data, ota,     0xe000,  0x2000,\napp0,     app,  ota_0,   0x10000, 0x330000,\napp1,     app,  ota_1,   0x340000,0x330000,\nspiffs,   data, spiffs,  0x670000,0x990000,\n"
 
@@ -447,6 +451,16 @@ jobs:
             -DBK_BTN=37
             -DBTN_ACT=LOW
         run: |
+          # Also auto-forward any other headers found in the installed mbedtls/private dir
+          PRIV_DIR=$(find ~/.platformio/packages/framework-arduinoespressif32-esp32s3-libs -type d -path "*/mbedtls/private" 2>/dev/null | head -n 1)
+          if [ -n "$PRIV_DIR" ]; then
+            for f in "$PRIV_DIR"/*.h; do
+              bn=$(basename "$f")
+              if [ ! -f "include/mbedtls/$bn" ]; then
+                printf "#pragma once\n#include <mbedtls/private/%s>\n" "$bn" > "include/mbedtls/$bn"
+              fi
+            done
+          fi
           pio run -e esp32-s3-goouuu
           mkdir -p ../dist
           cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
