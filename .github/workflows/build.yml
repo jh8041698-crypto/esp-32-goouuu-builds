@@ -275,6 +275,7 @@ jobs:
             moononournation/GFX Library for Arduino
           build_flags =
             ${env.build_flags}
+            -fpermissive
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_MODE=1
             -DARDUINO_USB_CDC_ON_BOOT=1
