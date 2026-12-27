@@ -64,6 +64,7 @@ jobs:
             sed -i 's/pAdvertising->addServiceUUID(/\/\/ pAdvertising->addServiceUUID(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
             sed -i 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
             sed -i 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
+            sed -i 's/pAdvertising->enableScanResponse(/\/\/ pAdvertising->enableScanResponse(/g' bruce_repo/src/modules/ble_api/ble_api.cpp
             sed -i 's/pAdvertising->start();/pAdvertising->start(0);/g' bruce_repo/src/modules/ble_api/ble_api.cpp
           fi
           if [ -f bruce_repo/src/modules/ble_api/services/BLESerialService.cpp ]; then
