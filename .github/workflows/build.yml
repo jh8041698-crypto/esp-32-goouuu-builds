@@ -76,6 +76,9 @@ jobs:
           if [ -f bruce_repo/src/modules/ethernet/ARPScanner.cpp ]; then
             sed -i 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' bruce_repo/src/modules/ethernet/ARPScanner.cpp
           fi
+          if [ -f bruce_repo/src/modules/rf/protocols/rf_keeloq.cpp ]; then
+            sed -i 's/#include <mbedtls\/aes.h>/\/\/ #include <mbedtls\/aes.h>/g' bruce_repo/src/modules/rf/protocols/rf_keeloq.cpp
+          fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
