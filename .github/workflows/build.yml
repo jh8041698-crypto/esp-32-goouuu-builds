@@ -62,6 +62,10 @@ jobs:
           pins = """#pragma once
           #include <stdint.h>
 
+          #ifndef DEVICE_NAME
+          #define DEVICE_NAME "Goouuu-S3"
+          #endif
+
           #define TFT_DATABUS_N        0
           #define TFT_DISPLAY_DRIVER_N 4
           #define TFT_ROTATION         1
