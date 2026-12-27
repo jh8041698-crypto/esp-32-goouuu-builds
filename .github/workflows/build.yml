@@ -452,4 +452,4 @@ jobs:
           else
             python -m esptool --chip esp32s3 merge_bin \
               -o ../dist/launcher.bin \
-              --flash_mode qio --flash_freq 80m --flash_size 16
+              --flash_mode qio --flash_freq 80m --flash_size 16 
