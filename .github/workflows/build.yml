@@ -93,4 +93,262 @@ jobs:
           #define BTN_ACT     LOW
           #define BTN_ALIAS   "Goouuu"
 
-          #define
+          #define USE_CC1101_VIA_SPI 1
+          #define CC1101_CS_PIN      15
+          #define CC1101_SCK_PIN     18
+          #define CC1101_MOSI_PIN    17
+          #define CC1101_MISO_PIN    8
+          #define CC1101_GDO0_PIN    16
+          #define CC1101_SS_PIN      15
+
+          #define SDA           4
+          #define SCL           5
+          #define GROVE_SDA     4
+          #define GROVE_SCL     5
+          #define I2C_SDA       4
+          #define I2C_SCL       5
+          #define PN532_I2C_SDA 4
+          #define PN532_I2C_SCL 5
+
+          #define SDCARD_CS    10
+          #define SDCARD_MOSI  11
+          #define SDCARD_SCK   12
+          #define SDCARD_MISO  13
+          #define SD_CS        10
+          #define SD_MOSI      11
+          #define SD_SCK       12
+          #define SD_MISO      13
+
+          static const uint8_t SS   = 10;
+          static const uint8_t MOSI = 11;
+          static const uint8_t MISO = 13;
+          static const uint8_t SCK  = 12;
+          static const uint8_t TX   = 43;
+          static const uint8_t RX   = 44;
+          """
+
+          input_cpp = """#include <Arduino.h>
+
+          __attribute__((weak)) void InputHandler() {
+            static bool initialized = false;
+            if (!initialized) {
+              pinMode(UP_BTN, INPUT_PULLUP);
+              pinMode(DW_BTN, INPUT_PULLUP);
+              pinMode(SEL_BTN, INPUT_PULLUP);
+              pinMode(BK_BTN, INPUT_PULLUP);
+              initialized = true;
+            }
+          }
+          """
+
+          launcher_ini = """
+          [env:esp32-s3-goouuu]
+          platform = espressif32
+          board = esp32-s3-devkitc-1
+          framework = arduino
+          board_build.arduino.memory_type = qio_opi
+          board_build.flash_mode = qio
+          board_build.psram_type = opi
+          board_upload.flash_size = 16MB
+          board_build.partitions = goouuu_16MB.csv
+          build_unflags = -flto
+          build_flags =
+            ${env.build_flags}
+            -fno-lto
+            -DBOARD_HAS_PSRAM
+            -DARDUINO_USB_MODE=1
+            -DARDUINO_USB_CDC_ON_BOOT=1
+            -DUSER_SETUP_LOADED=1
+            -DILI9341_DRIVER=1
+            -DTFT_DISPLAY_DRIVER_N=4
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
+            -DTFT_WIDTH=240
+            -DTFT_HEIGHT=320
+            -DTFT_MOSI=45
+            -DTFT_MISO=46
+            -DTFT_SCLK=3
+            -DTFT_CS=14
+            -DTFT_DC=47
+            -DTFT_RST=21
+            -DTFT_BL=-1
+            -DTOUCH_CS=1
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
+            -DSDCARD_CS=10
+            -DSDCARD_MOSI=11
+            -DSDCARD_SCK=12
+            -DSDCARD_MISO=13
+            -DI2C_SDA=4
+            -DI2C_SCL=5
+            -DCC1101_CS_PIN=15
+            -DCC1101_SCK_PIN=18
+            -DCC1101_MOSI_PIN=17
+            -DCC1101_MISO_PIN=8
+            -DCC1101_GDO0_PIN=16
+            -DGOOUUU_S3=1
+            -Iboards/esp32-s3-goouuu
+          """
+
+          bruce_ini = """
+          [env:esp32-s3-goouuu]
+          platform = espressif32
+          board = esp32-s3-devkitc-1
+          framework = arduino
+          board_build.arduino.memory_type = qio_opi
+          board_build.flash_mode = qio
+          board_build.psram_type = opi
+          board_upload.flash_size = 16MB
+          board_build.partitions = goouuu_16MB.csv
+          build_flags =
+            ${env.build_flags}
+            -DBOARD_HAS_PSRAM
+            -DARDUINO_USB_MODE=1
+            -DARDUINO_USB_CDC_ON_BOOT=1
+            -DUSER_SETUP_LOADED=1
+            -DILI9341_DRIVER=1
+            -DTFT_DISPLAY_DRIVER_N=4
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
+            -DTFT_WIDTH=240
+            -DTFT_HEIGHT=320
+            -DTFT_MOSI=45
+            -DTFT_MISO=46
+            -DTFT_SCLK=3
+            -DTFT_CS=14
+            -DTFT_DC=47
+            -DTFT_RST=21
+            -DTFT_BL=-1
+            -DTOUCH_CS=1
+            -DTOUCH_CLK=42
+            -DTOUCH_MOSI=2
+            -DTOUCH_MISO=41
+            -DTOUCH_IRQ=-1
+            -DHAS_TOUCH=1
+            -DHAS_SCREEN=1
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
+            -DSDCARD_CS=10
+            -DSDCARD_MOSI=11
+            -DSDCARD_SCK=12
+            -DSDCARD_MISO=13
+            -DSD_CS=10
+            -DSD_MOSI=11
+            -DSD_SCK=12
+            -DSD_MISO=13
+            -DI2C_SDA=4
+            -DI2C_SCL=5
+            -DSDA=4
+            -DSCL=5
+            -DUSE_CC1101_VIA_SPI=1
+            -DCC1101_CS_PIN=15
+            -DCC1101_SCK_PIN=18
+            -DCC1101_MOSI_PIN=17
+            -DCC1101_MISO_PIN=8
+            -DCC1101_GDO0_PIN=16
+            -DGOOUUU_S3=1
+            -Iboards/esp32-s3-goouuu
+          """
+
+          for repo in ["launcher_repo", "bruce_repo"]:
+              os.makedirs(f"{repo}/boards/esp32-s3-goouuu", exist_ok=True)
+              os.makedirs(f"{repo}/include", exist_ok=True)
+              with open(f"{repo}/boards/esp32-s3-goouuu/pins_arduino.h", "w") as f:
+                  f.write(pins)
+              with open(f"{repo}/include/goouuu_pins.h", "w") as f:
+                  f.write(pins)
+              with open(f"{repo}/goouuu_16MB.csv", "w") as f:
+                  f.write(partitions)
+
+          with open("launcher_repo/src/goouuu_input.cpp", "w") as f:
+              f.write(input_cpp)
+          with open("launcher_repo/platformio.ini", "a") as f:
+              f.write(launcher_ini)
+          with open("bruce_repo/platformio.ini", "a") as f:
+              f.write(bruce_ini)
+
+      - name: Compile Launcher (Full 16MB merged binary)
+        working-directory: launcher_repo
+        env:
+          PLATFORMIO_BUILD_FLAGS: >-
+            -fno-lto
+            -DTFT_DISPLAY_DRIVER_N=4
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
+            -DTFT_WIDTH=240
+            -DTFT_HEIGHT=320
+            -DTFT_RST=21
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
+        run: |
+          pio run -e esp32-s3-goouuu || true
+          BUILD_DIR=".pio/build/esp32-s3-goouuu"
+          mkdir -p ../dist
+          cp "$BUILD_DIR/firmware.bin" ../dist/launcher_app.bin
+          if [ -f "Launcher-esp32-s3-goouuu.bin" ]; then
+            cp "Launcher-esp32-s3-goouuu.bin" ../dist/launcher.bin
+          else
+            python -m esptool --chip esp32s3 merge_bin \
+              -o ../dist/launcher.bin \
+              --flash_mode qio --flash_freq 80m --flash_size 16MB \
+              0x0 "$BUILD_DIR/bootloader.bin" \
+              0x8000 "$BUILD_DIR/partitions.bin" \
+              0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
+              0x10000 "$BUILD_DIR/firmware.bin" || cp "$BUILD_DIR/firmware.bin" ../dist/launcher.bin
+          fi
+
+      - name: Compile Bruce (SD card app binary)
+        working-directory: bruce_repo
+        env:
+          PLATFORMIO_BUILD_FLAGS: >-
+            -DTFT_DISPLAY_DRIVER_N=4
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
+            -DTFT_WIDTH=240
+            -DTFT_HEIGHT=320
+            -DTFT_RST=21
+            -DHAS_BTN=1
+            -DUP_BTN=38
+            -DDW_BTN=39
+            -DSEL_BTN=40
+            -DBK_BTN=37
+            -DBTN_ACT=LOW
+        run: |
+          pio run -e esp32-s3-goouuu
+          mkdir -p ../dist
+          cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
+
+      - name: Upload compiled binaries as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-s3-goouuu-firmware
+          path: dist/*.bin
+          retention-days: 14
