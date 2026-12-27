@@ -91,6 +91,16 @@ jobs:
               with open(fp_path, "w") as f:
                   f.write(fastpair_stub)
 
+          fp_cpp = "bruce_repo/src/modules/ble/fastpair_crypto.cpp"
+          if os.path.exists(fp_cpp):
+              with open(fp_cpp, "w") as f:
+                  f.write("// stubbed for espressif32@9.0.0 compatibility\n")
+
+          spam_cpp = "bruce_repo/src/modules/ble/ble_spam.cpp"
+          if os.path.exists(spam_cpp):
+              with open(spam_cpp, "w") as f:
+                  f.write('#include "ble_spam.h"\nvoid ibeacon(const char*, const char*, int) {}\n')
+
           partitions = "# Name,   Type, SubType, Offset,  Size, Flags\nnvs,      data, nvs,     0x9000,  0x5000,\notadata,  data, ota,     0xe000,  0x2000,\napp0,     app,  ota_0,   0x10000, 0x330000,\napp1,     app,  ota_1,   0x340000,0x330000,\nspiffs,   data, spiffs,  0x670000,0x990000,\n"
 
           pins = """#pragma once
