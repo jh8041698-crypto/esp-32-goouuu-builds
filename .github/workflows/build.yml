@@ -151,54 +151,12 @@ jobs:
           with open("bruce_repo/include/mbedtls/ctr_drbg.h", "w") as f:
               f.write(ctr_drbg_stub)
 
-          gcm_stub = """#pragma once
-          #include <stdint.h>
-          #include <stddef.h>
-          typedef struct mbedtls_gcm_context { int dummy; } mbedtls_gcm_context;
-          static inline void mbedtls_gcm_init(mbedtls_gcm_context *ctx) { (void)ctx; }
-          static inline void mbedtls_gcm_free(mbedtls_gcm_context *ctx) { (void)ctx; }
-          static inline int mbedtls_gcm_setkey(mbedtls_gcm_context *ctx, int cipher, const unsigned char *key, unsigned int keybits) { (void)ctx; (void)cipher; (void)key; (void)keybits; return -1; }
-          static inline int mbedtls_gcm_crypt_and_tag(mbedtls_gcm_context *ctx, int mode, size_t length, const unsigned char *iv, size_t iv_len, const unsigned char *add, size_t add_len, const unsigned char *input, unsigned char *output, size_t tag_len, unsigned char *tag) { (void)ctx; (void)mode; (void)length; (void)iv; (void)iv_len; (void)add; (void)add_len; (void)input; (void)output; (void)tag_len; (void)tag; return -1; }
-          static inline int mbedtls_gcm_auth_decrypt(mbedtls_gcm_context *ctx, size_t length, const unsigned char *iv, size_t iv_len, const unsigned char *add, size_t add_len, const unsigned char *tag, size_t tag_len, const unsigned char *input, unsigned char *output) { (void)ctx; (void)length; (void)iv; (void)iv_len; (void)add; (void)add_len; (void)tag; (void)tag_len; (void)input; (void)output; return -1; }
-          """
+          # Forward to the real IDF 5.x MbedTLS private headers
           with open("bruce_repo/include/mbedtls/gcm.h", "w") as f:
-              f.write(gcm_stub)
+              f.write("#pragma once\n#include <mbedtls/private/gcm.h>\n")
 
-          cipher_stub = """#pragma once
-          #include <stdint.h>
-          #include <stddef.h>
-          typedef enum {
-            MBEDTLS_CIPHER_NONE = 0,
-            MBEDTLS_CIPHER_AES_128_CBC,
-            MBEDTLS_CIPHER_AES_192_CBC,
-            MBEDTLS_CIPHER_AES_256_CBC,
-            MBEDTLS_CIPHER_AES_128_CTR,
-            MBEDTLS_CIPHER_AES_192_CTR,
-            MBEDTLS_CIPHER_AES_256_CTR,
-            MBEDTLS_CIPHER_AES_128_GCM,
-            MBEDTLS_CIPHER_AES_256_GCM
-          } mbedtls_cipher_type_t;
-          typedef enum {
-            MBEDTLS_OPERATION_NONE = -1,
-            MBEDTLS_DECRYPT = 0,
-            MBEDTLS_ENCRYPT
-          } mbedtls_operation_context_t;
-          typedef struct mbedtls_cipher_info_t { int type; size_t key_bitlen; size_t iv_size; const char *name; } mbedtls_cipher_info_t;
-          typedef struct mbedtls_cipher_context_t { const mbedtls_cipher_info_t *cipher_info; int key_bitlen; mbedtls_operation_context_t operation; } mbedtls_cipher_context_t;
-          static inline const mbedtls_cipher_info_t *mbedtls_cipher_info_from_type(const mbedtls_cipher_type_t cipher_type) { (void)cipher_type; return NULL; }
-          static inline const mbedtls_cipher_info_t *mbedtls_cipher_info_from_string(const char *cipher_name) { (void)cipher_name; return NULL; }
-          static inline void mbedtls_cipher_init(mbedtls_cipher_context_t *ctx) { (void)ctx; }
-          static inline void mbedtls_cipher_free(mbedtls_cipher_context_t *ctx) { (void)ctx; }
-          static inline int mbedtls_cipher_setup(mbedtls_cipher_context_t *ctx, const mbedtls_cipher_info_t *cipher_info) { (void)ctx; (void)cipher_info; return -1; }
-          static inline int mbedtls_cipher_setkey(mbedtls_cipher_context_t *ctx, const unsigned char *key, int key_bitlen, mbedtls_operation_context_t operation) { (void)ctx; (void)key; (void)key_bitlen; (void)operation; return -1; }
-          static inline int mbedtls_cipher_set_iv(mbedtls_cipher_context_t *ctx, const unsigned char *iv, size_t iv_len) { (void)ctx; (void)iv; (void)iv_len; return -1; }
-          static inline int mbedtls_cipher_reset(mbedtls_cipher_context_t *ctx) { (void)ctx; return -1; }
-          static inline int mbedtls_cipher_update(mbedtls_cipher_context_t *ctx, const unsigned char *input, size_t ilen, unsigned char *output, size_t *olen) { (void)ctx; (void)input; (void)ilen; (void)output; (void)olen; return -1; }
-          static inline int mbedtls_cipher_finish(mbedtls_cipher_context_t *ctx, unsigned char *output, size_t *olen) { (void)ctx; (void)output; (void)olen; return -1; }
-          static inline int mbedtls_cipher_crypt(mbedtls_cipher_context_t *ctx, const unsigned char *iv, size_t iv_len, const unsigned char *input, size_t ilen, unsigned char *output, size_t *olen) { (void)ctx; (void)iv; (void)iv_len; (void)input; (void)ilen; (void)output; (void)olen; return -1; }
-          """
           with open("bruce_repo/include/mbedtls/cipher.h", "w") as f:
-              f.write(cipher_stub)
+              f.write("#pragma once\n#include <mbedtls/private/cipher.h>\n")
 
           partitions = "# Name,   Type, SubType, Offset,  Size, Flags\nnvs,      data, nvs,     0x9000,  0x5000,\notadata,  data, ota,     0xe000,  0x2000,\napp0,     app,  ota_0,   0x10000, 0x330000,\napp1,     app,  ota_1,   0x340000,0x330000,\nspiffs,   data, spiffs,  0x670000,0x990000,\n"
 
