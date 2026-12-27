@@ -48,13 +48,40 @@ jobs:
           if [ -f bruce_repo/src/modules/bjs_interpreter/ble_js.cpp ]; then
             sed -i 's/pServer->getAdvertising()->start();/pServer->getAdvertising()->start(0);/g' bruce_repo/src/modules/bjs_interpreter/ble_js.cpp
           fi
+          if [ -f bruce_repo/src/modules/ble/ble_common.cpp ]; then
+            sed -i 's/pServer->getAdvertising()->start();/pServer->getAdvertising()->start(0);/g' bruce_repo/src/modules/ble/ble_common.cpp
+          fi
+          if [ -f bruce_repo/src/modules/ble/BLE_Suite.cpp ]; then
+            sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
+          fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
         run: |
           import os
 
-          fastpair_stub = "#pragma once\n#include <stdint.h>\n#include <stddef.h>\nclass FastPairCrypto {\npublic:\n  FastPairCrypto() = default;\n  bool init() { return false; }\n  bool encrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n  bool decrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n  bool generateAccountKey(uint8_t*) { return false; }\n  bool computeSharedSecret(const uint8_t*, uint8_t*) { return false; }\n  bool aes128Encrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n  bool aes128Decrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n};\nstatic inline void fastpair_aes_encrypt(const uint8_t*, const uint8_t*, uint8_t*) {}\nstatic inline void fastpair_aes_decrypt(const uint8_t*, const uint8_t*, uint8_t*) {}\n"
+          fastpair_stub = """#pragma once
+          #include <stdint.h>
+          #include <stddef.h>
+          class FastPairCrypto {
+          public:
+            FastPairCrypto() = default;
+            bool init() { return false; }
+            bool encrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }
+            bool decrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }
+            bool generateAccountKey(uint8_t*) { return false; }
+            bool computeSharedSecret(const uint8_t*, uint8_t*) { return false; }
+            bool aes128Encrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }
+            bool aes128Decrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }
+            bool generateValidKeyPair(uint8_t*, size_t*) { return false; }
+            bool generateEphemeralKeyPair(uint8_t*, uint8_t*) { return false; }
+            bool ecdhComputeSharedSecret(const uint8_t*, const uint8_t*, uint8_t*) { return false; }
+            void generatePlausibleSharedSecret(const uint8_t*, uint8_t*) {}
+            void generateValidNonce(uint8_t*) {}
+          };
+          static inline void fastpair_aes_encrypt(const uint8_t*, const uint8_t*, uint8_t*) {}
+          static inline void fastpair_aes_decrypt(const uint8_t*, const uint8_t*, uint8_t*) {}
+          """
           fp_path = "bruce_repo/src/modules/ble/fastpair_crypto.h"
           if os.path.exists(fp_path):
               with open(fp_path, "w") as f:
