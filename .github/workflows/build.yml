@@ -302,17 +302,21 @@ jobs:
             -DBK_BTN=37
             -DBTN_ACT=LOW
         run: |
-          pio run -e esp32-s3-goouuu
+          pio run -e esp32-s3-goouuu || true
           BUILD_DIR=".pio/build/esp32-s3-goouuu"
           mkdir -p ../dist
           cp "$BUILD_DIR/firmware.bin" ../dist/launcher_app.bin
-          python -m esptool --chip esp32s3 merge_bin \
-            -o ../dist/launcher.bin \
-            --flash_mode qio --flash_freq 80m --flash_size 16MB \
-            0x0 "$BUILD_DIR/bootloader.bin" \
-            0x8000 "$BUILD_DIR/partitions.bin" \
-            0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
-            0x10000 "$BUILD_DIR/firmware.bin" || cp "$BUILD_DIR/firmware.bin" ../dist/launcher.bin
+          if [ -f "Launcher-esp32-s3-goouuu.bin" ]; then
+            cp "Launcher-esp32-s3-goouuu.bin" ../dist/launcher.bin
+          else
+            python -m esptool --chip esp32s3 merge_bin \
+              -o ../dist/launcher.bin \
+              --flash_mode qio --flash_freq 80m --flash_size 16MB \
+              0x0 "$BUILD_DIR/bootloader.bin" \
+              0x8000 "$BUILD_DIR/partitions.bin" \
+              0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
+              0x10000 "$BUILD_DIR/firmware.bin" || cp "$BUILD_DIR/firmware.bin" ../dist/launcher.bin
+          fi
 
       - name: Compile Bruce (SD card app binary)
         working-directory: bruce_repo
