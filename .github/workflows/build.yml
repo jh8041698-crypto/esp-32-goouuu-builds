@@ -45,12 +45,6 @@ jobs:
           if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
           fi
-          if [ -f bruce_repo/src/modules/bjs_interpreter/ble_js.cpp ]; then
-            sed -i 's/pServer->getAdvertising()->start();/pServer->getAdvertising()->start(0);/g' bruce_repo/src/modules/bjs_interpreter/ble_js.cpp
-          fi
-          if [ -f bruce_repo/src/modules/ble/ble_common.cpp ]; then
-            sed -i 's/pServer->getAdvertising()->start();/pServer->getAdvertising()->start(0);/g' bruce_repo/src/modules/ble/ble_common.cpp
-          fi
           if [ -f bruce_repo/src/modules/ble/BLE_Suite.cpp ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
             sed -i 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
@@ -73,9 +67,12 @@ jobs:
           if [ -f bruce_repo/src/modules/ble_api/services/BatteryService.cpp ]; then
             sed -i 's/pServer->getAdvertising()->addServiceUUID(/\/\/ pServer->getAdvertising()->addServiceUUID(/g' bruce_repo/src/modules/ble_api/services/BatteryService.cpp
           fi
-          if [ -f bruce_repo/src/modules/ethernet/ARPScanner.cpp ]; then
-            sed -i 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' bruce_repo/src/modules/ethernet/ARPScanner.cpp
-          fi
+          # Proactive sweeps across bruce_repo/src for IDF 5.x / NimBLE 2.5.1 breakages
+          find bruce_repo/src -type f \( -name "*.cpp" -o -name "*.c" -o -name "*.h" \) -exec sed -i \
+            -e 's/^\([[:space:]]*\)\(.*\.flags\.io_loop_back\)/\1\/\/ \2/g' \
+            -e 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' \
+            -e 's/#include <esp_ping.h>/#include <ping\/ping_sock.h>/g' \
+            -e 's/->getAdvertising()->start();/->getAdvertising()->start(0);/g' {} +
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
