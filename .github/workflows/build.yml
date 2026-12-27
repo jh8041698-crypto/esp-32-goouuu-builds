@@ -42,6 +42,9 @@ jobs:
             sed -i 's/esp_vfs_fat_register(path, drv, max_files, &fs);/esp_vfs_fat_conf_t vfs_conf = { .base_path = path, .fat_drive = drv, .max_files = max_files }; esp_err_t err = esp_vfs_fat_register(\&vfs_conf, \&fs);/g' bruce_repo/lib/HAL/sd_card/sd_diskio.cpp
             sed -i 's/esp_err_t err = esp_vfs_fat_conf_t/esp_vfs_fat_conf_t/g' bruce_repo/lib/HAL/sd_card/sd_diskio.cpp
           fi
+          if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
+            sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
+          fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
@@ -252,7 +255,6 @@ jobs:
             -DCC1101_GDO0_PIN=16
             -DGOOUUU_S3=1
             -Iboards/esp32-s3-goouuu
-            -I/home/runner/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/mbedtls/mbedtls/include
           """
 
           for repo in ["launcher_repo", "bruce_repo"]:
