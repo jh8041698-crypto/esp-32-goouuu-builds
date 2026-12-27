@@ -53,6 +53,10 @@ jobs:
           fi
           if [ -f bruce_repo/src/modules/ble/BLE_Suite.cpp ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
+            sed -i 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
+            sed -i 's/pAdvertising->addServiceUUID(/\/\/ pAdvertising->addServiceUUID(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
+            sed -i 's/pAdvertising->setAppearance(/\/\/ pAdvertising->setAppearance(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
+            sed -i 's/pAdvertising->setName(/\/\/ pAdvertising->setName(/g' bruce_repo/src/modules/ble/BLE_Suite.cpp
           fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
