@@ -190,6 +190,9 @@ jobs:
           board_build.psram_type = opi
           board_upload.flash_size = 16MB
           board_build.partitions = goouuu_16MB.csv
+          lib_deps =
+            ${env.lib_deps}
+            moononournation/GFX Library for Arduino
           build_flags =
             ${env.build_flags}
             -DBOARD_HAS_PSRAM
