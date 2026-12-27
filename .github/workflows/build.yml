@@ -149,8 +149,10 @@ jobs:
           board_build.psram_type = opi
           board_upload.flash_size = 16MB
           board_build.partitions = goouuu_16MB.csv
+          build_unflags = -flto
           build_flags =
             ${env.build_flags}
+            -fno-lto
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_MODE=1
             -DARDUINO_USB_CDC_ON_BOOT=1
@@ -278,6 +280,7 @@ jobs:
         working-directory: launcher_repo
         env:
           PLATFORMIO_BUILD_FLAGS: >-
+            -fno-lto
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
             -DTFT_IPS=0
