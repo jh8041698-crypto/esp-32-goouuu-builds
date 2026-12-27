@@ -42,13 +42,16 @@ jobs:
             sed -i 's/esp_vfs_fat_register(path, drv, max_files, &fs);/esp_vfs_fat_conf_t vfs_conf = { .base_path = path, .fat_drive = drv, .max_files = max_files }; esp_err_t err = esp_vfs_fat_register(\&vfs_conf, \&fs);/g' bruce_repo/lib/HAL/sd_card/sd_diskio.cpp
             sed -i 's/esp_err_t err = esp_vfs_fat_conf_t/esp_vfs_fat_conf_t/g' bruce_repo/lib/HAL/sd_card/sd_diskio.cpp
           fi
+          if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
+            sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
+          fi
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         shell: python3 {0}
         run: |
           import os
 
-          fastpair_stub = "#pragma once\n#include <stdint.h>\n#include <stddef.h>\nstatic inline void fastpair_aes_encrypt(const uint8_t*, const uint8_t*, uint8_t*) {}\nstatic inline void fastpair_aes_decrypt(const uint8_t*, const uint8_t*, uint8_t*) {}\n"
+          fastpair_stub = "#pragma once\n#include <stdint.h>\n#include <stddef.h>\nclass FastPairCrypto {\npublic:\n  FastPairCrypto() = default;\n  bool init() { return false; }\n  bool encrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n  bool decrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n  bool generateAccountKey(uint8_t*) { return false; }\n  bool computeSharedSecret(const uint8_t*, uint8_t*) { return false; }\n  bool aes128Encrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n  bool aes128Decrypt(const uint8_t*, const uint8_t*, uint8_t*) { return false; }\n};\nstatic inline void fastpair_aes_encrypt(const uint8_t*, const uint8_t*, uint8_t*) {}\nstatic inline void fastpair_aes_decrypt(const uint8_t*, const uint8_t*, uint8_t*) {}\n"
           fp_path = "bruce_repo/src/modules/ble/fastpair_crypto.h"
           if os.path.exists(fp_path):
               with open(fp_path, "w") as f:
