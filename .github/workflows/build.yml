@@ -142,17 +142,52 @@ jobs:
           #include <stdint.h>
           #include <stddef.h>
           #include <esp_random.h>
+          #define MBEDTLS_CTR_DRBG_PR_ON 1
+          #define MBEDTLS_CTR_DRBG_PR_OFF 0
           typedef struct mbedtls_ctr_drbg_context { int dummy; } mbedtls_ctr_drbg_context;
           static inline void mbedtls_ctr_drbg_init(mbedtls_ctr_drbg_context *ctx) { (void)ctx; }
           static inline void mbedtls_ctr_drbg_free(mbedtls_ctr_drbg_context *ctx) { (void)ctx; }
+          static inline void mbedtls_ctr_drbg_set_prediction_resistance(mbedtls_ctr_drbg_context *ctx, int resistance) { (void)ctx; (void)resistance; }
           static inline int mbedtls_ctr_drbg_seed(mbedtls_ctr_drbg_context *ctx, int (*f_entropy)(void *, unsigned char *, size_t), void *p_entropy, const unsigned char *custom, size_t len) { (void)ctx; (void)f_entropy; (void)p_entropy; (void)custom; (void)len; return 0; }
           static inline int mbedtls_ctr_drbg_random(void *p_rng, unsigned char *output, size_t output_len) { (void)p_rng; esp_fill_random(output, output_len); return 0; }
           """
           with open("bruce_repo/include/mbedtls/ctr_drbg.h", "w") as f:
               f.write(ctr_drbg_stub)
 
+          ecdh_stub = """#pragma once
+          #include <stdint.h>
+          #include <stddef.h>
+          typedef struct mbedtls_ecdh_context { int dummy; } mbedtls_ecdh_context;
+          static inline void mbedtls_ecdh_init(mbedtls_ecdh_context *ctx) { (void)ctx; }
+          static inline void mbedtls_ecdh_free(mbedtls_ecdh_context *ctx) { (void)ctx; }
+          static inline int mbedtls_ecdh_compute_shared(void *grp, void *z, const void *Q, const void *d, int (*f_rng)(void *, unsigned char *, size_t), void *p_rng) { (void)grp; (void)z; (void)Q; (void)d; (void)f_rng; (void)p_rng; return -1; }
+          """
+          with open("bruce_repo/include/mbedtls/ecdh.h", "w") as f:
+              f.write(ecdh_stub)
+
+          termios_stub = """#pragma once
+          #include <stdint.h>
+          #define ECHO      0000010
+          #define TCSANOW   0
+          #define TCSADRAIN 1
+          #define TCSAFLUSH 2
+          typedef uint32_t tcflag_t;
+          typedef uint8_t cc_t;
+          struct termios {
+            tcflag_t c_iflag;
+            tcflag_t c_oflag;
+            tcflag_t c_cflag;
+            tcflag_t c_lflag;
+            cc_t c_cc[32];
+          };
+          static inline int tcgetattr(int fd, struct termios *termios_p) { (void)fd; (void)termios_p; return 0; }
+          static inline int tcsetattr(int fd, int optional_actions, const struct termios *termios_p) { (void)fd; (void)optional_actions; (void)termios_p; return 0; }
+          """
+          with open("bruce_repo/include/termios.h", "w") as f:
+              f.write(termios_stub)
+
           # Verified forwarding wrappers for IDF 5.x headers moved to mbedtls/private/
-          for hdr in ["gcm.h", "cipher.h", "ecdh.h"]:
+          for hdr in ["gcm.h", "cipher.h"]:
               with open(f"bruce_repo/include/mbedtls/{hdr}", "w") as f:
                   f.write(f"#pragma once\n#include <mbedtls/private/{hdr}>\n")
 
