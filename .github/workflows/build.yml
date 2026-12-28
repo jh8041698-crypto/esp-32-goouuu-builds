@@ -272,7 +272,7 @@ jobs:
           static const uint8_t RX   = 44;
           """
 
-          input_cpp = "#include <Arduino.h>\n__attribute__((weak)) void InputHandler() { static bool initialized = false; if (!initialized) { pinMode(UP_BTN, INPUT_PULLUP); pinMode(DW_BTN, INPUT_PULLUP); pinMode(SEL_BTN, INPUT_PULLUP); pinMode(BK_BTN, INPUT_PULLUP); initialized = true; } }\n"
+          input_cpp = "#include <Arduino.h>\n__attribute__((weak)) bool touchDragMode = false;\n__attribute__((weak)) void InputHandler() { static bool initialized = false; if (!initialized) { pinMode(UP_BTN, INPUT_PULLUP); pinMode(DW_BTN, INPUT_PULLUP); pinMode(SEL_BTN, INPUT_PULLUP); pinMode(BK_BTN, INPUT_PULLUP); initialized = true; } }\n"
 
           launcher_ini = """
           [env:esp32-s3-goouuu]
