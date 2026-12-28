@@ -497,6 +497,10 @@ jobs:
           if [ -f "$FASTLED_I2S" ]; then
             sed -i 's/static_cast<i2s_port_t>/static_cast<int>/g' "$FASTLED_I2S"
           fi
+          FASTLED_CLOCKLESS=".pio/libdeps/esp32-s3-goouuu/FastLED/src/platforms/esp/32/clockless_i2s_esp32s3.cpp"
+          if [ -f "$FASTLED_CLOCKLESS" ]; then
+            echo "// Stubbed for espressif32@9.0.0 compatibility (missing soc/lcd_periph.h)" > "$FASTLED_CLOCKLESS"
+          fi
           pio run -e esp32-s3-goouuu
           mkdir -p ../dist
           cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
