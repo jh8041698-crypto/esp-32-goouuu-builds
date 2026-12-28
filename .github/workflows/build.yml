@@ -484,7 +484,7 @@ jobs:
             -DBK_BTN=37
             -DBTN_ACT=LOW
         run: |
-          pio pkg install -e esp32-s3-goouuu
+          pio run -e esp32-s3-goouuu || true
           PKI_FILE=".pio/libdeps/esp32-s3-goouuu/LibSSH-ESP32/src/pki_mbedcrypto.c"
           if [ -f "$PKI_FILE" ]; then
             echo "// Stubbed for espressif32@9.0.0 MbedTLS 4.0 compatibility" > "$PKI_FILE"
