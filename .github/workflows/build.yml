@@ -501,6 +501,10 @@ jobs:
           if [ -f "$FASTLED_CLOCKLESS" ]; then
             echo "// Stubbed for espressif32@9.0.0 compatibility (missing soc/lcd_periph.h)" > "$FASTLED_CLOCKLESS"
           fi
+          LED_STRIP_SPI=".pio/libdeps/esp32-s3-goouuu/FastLED/src/third_party/espressif/led_strip/src/led_strip_spi_dev.c"
+          if [ -f "$LED_STRIP_SPI" ]; then
+            sed -i '1i #include "freertos/FreeRTOS.h"\n#include "freertos/task.h"\n#include "esp_heap_caps.h"' "$LED_STRIP_SPI"
+          fi
           pio run -e esp32-s3-goouuu
           mkdir -p ../dist
           cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
