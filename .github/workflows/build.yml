@@ -495,7 +495,7 @@ jobs:
           fi
           FASTLED_I2S=".pio/libdeps/esp32-s3-goouuu/FastLED/src/platforms/esp/32/audio/devices/idf5_i2s_context.hpp"
           if [ -f "$FASTLED_I2S" ]; then
-            sed -i 's/static_cast<i2s_port_t>/static_cast<i2s_num_t>/g' "$FASTLED_I2S"
+            sed -i 's/static_cast<i2s_port_t>/static_cast<int>/g' "$FASTLED_I2S"
           fi
           pio run -e esp32-s3-goouuu
           mkdir -p ../dist
