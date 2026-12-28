@@ -489,6 +489,10 @@ jobs:
           if [ -f "$PKI_FILE" ]; then
             echo "// Stubbed for espressif32@9.0.0 MbedTLS 4.0 compatibility" > "$PKI_FILE"
           fi
+          NIMBLE_SYNC=".pio/libdeps/esp32-s3-goouuu/NimBLE-Arduino/src/nimble/nimble/host/src/ble_hs_periodic_sync.c"
+          if [ -f "$NIMBLE_SYNC" ]; then
+            sed -i 's/if((psync->lost_ev).event != NULL)/if(0)/g' "$NIMBLE_SYNC"
+          fi
           pio run -e esp32-s3-goouuu
           mkdir -p ../dist
           cp ".pio/build/esp32-s3-goouuu/firmware.bin" ../dist/bruce.bin
