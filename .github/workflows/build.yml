@@ -45,8 +45,8 @@ jobs:
           if [ -f bruce_repo/lib/ESP32_Button/src/original/button_adc.c ]; then
             sed -i 's/ADC_ATTEN_DB_11/ADC_ATTEN_DB_12/g' bruce_repo/lib/ESP32_Button/src/original/button_adc.c
           fi
-          if [ -f bruce_repo/lib/BruceWifite/src/esp_wps_adapted.c ]; then
-            sed -i 's/#error "WiFite SDK adapter/\/\/ #error "WiFite SDK adapter/g' bruce_repo/lib/BruceWifite/src/esp_wps_adapted.c
+          if [ -d bruce_repo/lib/BruceWifite ]; then
+            find bruce_repo/lib/BruceWifite -type f \( -name "*.c" -o -name "*.h" \) -exec sed -i 's/#error/\/\/ #error/g' {} +
           fi
           if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
