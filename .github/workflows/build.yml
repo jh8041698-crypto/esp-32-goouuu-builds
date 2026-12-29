@@ -158,8 +158,16 @@ jobs:
             -Iboards/esp32-s3-goouuu
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_CDC_ON_BOOT=1
+            -DTFT_BUS=0
+            -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_WIDTH=240
             -DTFT_HEIGHT=320
+            -DTFT_ROTATION=1
+            -DTFT_IPS=0
+            -DTFT_COL_OFS1=0
+            -DTFT_ROW_OFS1=0
+            -DTFT_COL_OFS2=0
+            -DTFT_ROW_OFS2=0
             -DUSER_SETUP_LOADED=1
             -DILI9341_DRIVER=1
             -DTFT_MOSI=45
