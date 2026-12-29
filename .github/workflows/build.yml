@@ -47,6 +47,9 @@ jobs:
           fi
           if [ -d bruce_repo/lib/BruceWifite ]; then
             find bruce_repo/lib/BruceWifite -type f \( -name "*.c" -o -name "*.h" \) -exec sed -i 's/#error/\/\/ #error/g' {} +
+            if [ -f bruce_repo/lib/BruceWifite/src/radio.c ]; then
+              sed -i 's/case WIFI_REASON_ASSOC_EXPIRE:/\/\/ case WIFI_REASON_ASSOC_EXPIRE:/g' bruce_repo/lib/BruceWifite/src/radio.c
+            fi
           fi
           if [ -f bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h ]; then
             sed -i 's/NimBLEAdvertising/NimBLEExtAdvertising/g' bruce_repo/lib/Bad_Usb_Lib/BleKeyboard.h
