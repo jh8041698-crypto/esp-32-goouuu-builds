@@ -70,7 +70,7 @@ jobs:
             -e 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' \
             -e 's/#include <esp_ping.h>/#include <ping\/ping_sock.h>/g' \
             -e 's/->getAdvertising()->start();/->getAdvertising()->start(0);/g' \
-            -e 's/->advertiseOnDisconnect(/\/\/ ->advertiseOnDisconnect(/g' \
+            -e 's/^\([[:space:]]*\)\(.*->advertiseOnDisconnect(\)/\1\/\/ \2/g' \
             -e 's/\bNimBLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' \
             -e 's/\bBLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' \
             -e 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' \
