@@ -70,6 +70,7 @@ jobs:
             -e 's/#include "esp_ping.h"/#include "ping\/ping_sock.h"/g' \
             -e 's/#include <esp_ping.h>/#include <ping\/ping_sock.h>/g' \
             -e 's/->getAdvertising()->start();/->getAdvertising()->start(0);/g' \
+            -e 's/->advertiseOnDisconnect(/\/\/ ->advertiseOnDisconnect(/g' \
             -e 's/\bNimBLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' \
             -e 's/\bBLEAdvertising \*pAdvertising/NimBLEExtAdvertising \*pAdvertising/g' \
             -e 's/pAdvertising->setManufacturerData(/\/\/ pAdvertising->setManufacturerData(/g' \
@@ -122,7 +123,7 @@ jobs:
           spam_cpp = "bruce_repo/src/modules/ble/ble_spam.cpp"
           if os.path.exists(spam_cpp):
               with open(spam_cpp, "w") as f:
-                  f.write('#include "ble_spam.h"\nvoid ibeacon(const char*, const char*, int) {}\n')
+                  f.write('#include "ble_spam.h"\nvoid ibeacon(const char*, const char*, int) {}\nvoid spamMenu() {}\n')
 
           os.makedirs("bruce_repo/include/mbedtls", exist_ok=True)
 
@@ -384,6 +385,7 @@ jobs:
             ${env.build_flags}
             -fno-lto
             -fpermissive
+            -Wl,--allow-multiple-definition
             -Iinclude
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_MODE=1
@@ -454,6 +456,8 @@ jobs:
 
           with open("launcher_repo/src/goouuu_input.cpp", "w") as f:
               f.write(input_cpp)
+          with open("bruce_repo/src/goouuu_input.cpp", "w") as f:
+              f.write(input_cpp)
           with open("launcher_repo/platformio.ini", "a") as f:
               f.write(launcher_ini)
           with open("bruce_repo/platformio.ini", "a") as f:
@@ -503,6 +507,7 @@ jobs:
         env:
           PLATFORMIO_BUILD_FLAGS: >-
             -fno-lto
+            -Wl,--allow-multiple-definition
             -DTFT_DATABUS_N=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
@@ -524,7 +529,21 @@ jobs:
           pio run -e esp32-s3-goouuu || true
           PKI_FILE=".pio/libdeps/esp32-s3-goouuu/LibSSH-ESP32/src/pki_mbedcrypto.c"
           if [ -f "$PKI_FILE" ]; then
-            echo "// Stubbed for espressif32@9.0.0 MbedTLS 4.0 compatibility" > "$PKI_FILE"
+            cat << 'EOF' > "$PKI_FILE"
+          // Stubbed for espressif32@9.0.0 MbedTLS 4.0 compatibility
+          #include <stddef.h>
+          void *make_ecpoint_string(void) { return NULL; }
+          const char *pki_key_ecdsa_nid_to_name(int nid) { (void)nid; return NULL; }
+          void pki_key_clean(void *key) { (void)key; }
+          int pki_pubkey_build_rsa(void *key, void *e, void *n) { (void)key; (void)e; (void)n; return -1; }
+          int pki_key_ecdsa_nid_from_name(const char *name) { (void)name; return -1; }
+          int pki_pubkey_build_ecdsa(void *key, int nid, void *e) { (void)key; (void)nid; (void)e; return -1; }
+          int ssh_key_size(void *key) { (void)key; return 0; }
+          int pki_key_compare(const void *k1, const void *k2, int what) { (void)k1; (void)k2; (void)what; return -1; }
+          int pki_key_to_blob(const void *key, void *blob, int type) { (void)key; (void)blob; (void)type; return -1; }
+          void *pki_signature_from_blob(const void *pubkey, const void *sig_blob, int type, int hash_type) { (void)pubkey; (void)sig_blob; (void)type; (void)hash_type; return NULL; }
+          int pki_verify_data_signature(void *sig, const void *key, const unsigned char *input, size_t input_len) { (void)sig; (void)key; (void)input; (void)input_len; return -1; }
+          EOF
           fi
           NIMBLE_SYNC=".pio/libdeps/esp32-s3-goouuu/NimBLE-Arduino/src/nimble/nimble/host/src/ble_hs_periodic_sync.c"
           if [ -f "$NIMBLE_SYNC" ]; then
