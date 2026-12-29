@@ -379,8 +379,10 @@ jobs:
           lib_deps =
             ${env.lib_deps}
             moononournation/GFX Library for Arduino
+          build_unflags = -flto
           build_flags =
             ${env.build_flags}
+            -fno-lto
             -fpermissive
             -Iinclude
             -DBOARD_HAS_PSRAM
@@ -500,6 +502,7 @@ jobs:
         working-directory: bruce_repo
         env:
           PLATFORMIO_BUILD_FLAGS: >-
+            -fno-lto
             -DTFT_DATABUS_N=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_ROTATION=1
