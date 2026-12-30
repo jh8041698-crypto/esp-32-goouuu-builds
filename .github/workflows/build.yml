@@ -57,6 +57,10 @@ jobs:
           static const uint8_t MISO = 13;
           static const uint8_t SCK  = 12;
 
+          // Default I2C aliases (required by Wire.cpp)
+          static const uint8_t SDA  = 8;
+          static const uint8_t SCL  = 9;
+
           // Display (SPI)
           #define TFT_MOSI 45
           #define TFT_MISO 46
