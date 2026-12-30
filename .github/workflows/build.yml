@@ -57,9 +57,9 @@ jobs:
           static const uint8_t MISO = 13;
           static const uint8_t SCK  = 12;
 
-          // Default I2C aliases (required by Wire.cpp)
-          static const uint8_t SDA  = 8;
-          static const uint8_t SCL  = 9;
+          // Default I2C aliases (moved to G4/G5 to avoid Radio on G8)
+          static const uint8_t SDA  = 4;
+          static const uint8_t SCL  = 5;
 
           // Display (SPI)
           #define TFT_MOSI 45
@@ -167,6 +167,7 @@ jobs:
           board_build.f_flash = 80000000L
           board_build.arduino.memory_type = qio_opi
           lib_deps =
+            ${env.lib_deps}
             moononournation/GFX Library for Arduino
           build_flags =
             -Iboards/esp32-s3-goouuu
