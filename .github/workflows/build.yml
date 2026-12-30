@@ -176,6 +176,9 @@ jobs:
             -DDEVICE_NAME="\\"ESP32-S3-Goouuu\\""
             -DCONFIG_FILE="\\"/config.json\\""
             -DLAUNCHER="\\"v4\\""
+            -DBRUCE_VERSION="\\"custom\\""
+            -DLW=6
+            -DLH=8
             -DMAXFILES=256
             -DTFT_BUS=0
             -DTFT_DISPLAY_DRIVER_N=4
