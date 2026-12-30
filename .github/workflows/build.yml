@@ -256,7 +256,13 @@ jobs:
 
       - name: Build Bruce
         working-directory: bruce_repo
-        run: pio run -e esp32-s3-goouuu
+        run: |
+          pio pkg install -e esp32-s3-goouuu
+          AES_DIR=$(find /home/runner/.platformio/packages/framework-arduinoespressif32-esp32s3-libs -name "aes.h" -path "*/mbedtls/aes.h" -printf "%h/..\n" | head -n 1)
+          if [ -n "$AES_DIR" ]; then
+            echo "  -I$AES_DIR" >> platformio.ini
+          fi
+          pio run -e esp32-s3-goouuu
 
       - name: Merge & package firmware binaries
         run: |
