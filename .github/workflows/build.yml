@@ -51,6 +51,12 @@ jobs:
 
           #include <stdint.h>
 
+          // Default SPI aliases (required by SD.h)
+          static const uint8_t SS   = 10;
+          static const uint8_t MOSI = 11;
+          static const uint8_t MISO = 13;
+          static const uint8_t SCK  = 12;
+
           // Display (SPI)
           #define TFT_MOSI 45
           #define TFT_MISO 46
@@ -158,6 +164,8 @@ jobs:
             -Iboards/esp32-s3-goouuu
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_CDC_ON_BOOT=1
+            -DLAUNCHER="\\"v4\\""
+            -DMAXFILES=256
             -DTFT_BUS=0
             -DTFT_DISPLAY_DRIVER_N=4
             -DTFT_WIDTH=240
