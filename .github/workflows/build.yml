@@ -26,7 +26,7 @@ jobs:
       - name: Clone Launcher & Bruce repositories
         run: |
           git clone --depth 1 https://github.com/bmorcelli/Launcher.git launcher_repo
-          git clone --depth 1 https://github.com/pr3y/Bruce.git bruce_repo
+          git clone --depth 1 --recursive https://github.com/pr3y/Bruce.git bruce_repo
 
       - name: Write pins, partitions, InputHandler, and PlatformIO configs
         run: |
