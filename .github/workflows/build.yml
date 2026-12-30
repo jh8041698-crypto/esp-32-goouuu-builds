@@ -216,13 +216,16 @@ jobs:
                   f.write("\n" + pio_env)
 
           # 5. Fix tool-esptoolpy -> tool-esptool rename in espressif32@9.0.0
-          merge_py = "launcher_repo/support_files/merge.py"
-          if os.path.exists(merge_py):
-              with open(merge_py, "r") as f:
-                  content = f.read()
-              content = content.replace("tool-esptoolpy", "tool-esptool")
-              with open(merge_py, "w") as f:
-                  f.write(content)
+          for script_path in (
+              "launcher_repo/support_files/merge.py",
+              "bruce_repo/build.py",
+          ):
+              if os.path.exists(script_path):
+                  with open(script_path, "r") as f:
+                      content = f.read()
+                  content = content.replace("tool-esptoolpy", "tool-esptool")
+                  with open(script_path, "w") as f:
+                      f.write(content)
           EOF
 
       - name: Build Launcher
