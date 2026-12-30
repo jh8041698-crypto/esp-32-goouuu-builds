@@ -258,9 +258,14 @@ jobs:
         working-directory: bruce_repo
         run: |
           pio pkg install -e esp32-s3-goouuu
-          AES_DIR=$(find /home/runner/.platformio/packages/framework-arduinoespressif32-esp32s3-libs -name "aes.h" -path "*/mbedtls/aes.h" -printf "%h/..\n" | head -n 1)
-          if [ -n "$AES_DIR" ]; then
+          AES_PATH=$(find /home/runner/.platformio/packages -path "*/mbedtls/aes.h" 2>/dev/null | head -n 1)
+          echo "Found aes.h at: $AES_PATH"
+          if [ -n "$AES_PATH" ]; then
+            AES_DIR=$(dirname "$(dirname "$AES_PATH")")
             echo "  -I$AES_DIR" >> platformio.ini
+          else
+            echo "aes.h not found in packages; checking mbedtls headers..."
+            find /home/runner/.platformio/packages -name "*mbedtls*" -type d 2>/dev/null | head -n 10
           fi
           pio run -e esp32-s3-goouuu
 
