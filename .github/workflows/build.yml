@@ -173,6 +173,7 @@ jobs:
             -Iboards/esp32-s3-goouuu
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_CDC_ON_BOOT=1
+            -DCONFIG_BT_NIMBLE_EXT_ADV=0
             -DDEVICE_NAME="\\"ESP32-S3-Goouuu\\""
             -DCONFIG_FILE="\\"/config.json\\""
             -DLAUNCHER="\\"v4\\""
