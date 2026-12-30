@@ -1,3 +1,4 @@
+
 name: Build ESP32-S3 Goouuu Firmware (Launcher + Bruce)
 
 on:
@@ -226,6 +227,22 @@ jobs:
                   content = content.replace("tool-esptoolpy", "tool-esptool")
                   with open(script_path, "w") as f:
                       f.write(content)
+
+          # 6. Patch esp_vfs_fat_register API change in Bruce's sd_diskio.cpp for espressif32@9.0.0
+          sd_diskio = "bruce_repo/lib/HAL/sd_card/sd_diskio.cpp"
+          if os.path.exists(sd_diskio):
+              with open(sd_diskio, "r") as f:
+                  content = f.read()
+              old_call = "esp_err_t err = esp_vfs_fat_register(path, drv, max_files, &fs);"
+              new_call = """esp_vfs_fat_conf_t conf = {
+              .base_path = path,
+              .fat_drive = drv,
+              .max_files = max_files,
+          };
+          esp_err_t err = esp_vfs_fat_register(&conf, &fs);"""
+              content = content.replace(old_call, new_call)
+              with open(sd_diskio, "w") as f:
+                  f.write(content)
           EOF
 
       - name: Build Launcher
