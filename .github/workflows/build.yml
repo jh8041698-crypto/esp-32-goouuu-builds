@@ -72,6 +72,8 @@ jobs:
           #define TOUCH_MOSI 2
           #define TOUCH_MISO 41
           #define TOUCH_IRQ  -1
+          #define HAS_TOUCH  1
+          #define XPT2046_CS 1
 
           // SD Card (SPI)
           #define SDCARD_CS   10
@@ -164,6 +166,8 @@ jobs:
             -Iboards/esp32-s3-goouuu
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_CDC_ON_BOOT=1
+            -DDEVICE_NAME="\\"ESP32-S3-Goouuu\\""
+            -DCONFIG_FILE="\\"/config.json\\""
             -DLAUNCHER="\\"v4\\""
             -DMAXFILES=256
             -DTFT_BUS=0
@@ -185,7 +189,15 @@ jobs:
             -DTFT_DC=47
             -DTFT_RST=21
             -DTFT_BL=-1
+            -DHAS_TOUCH=1
+            -DTOUCH_DRIVER=1
             -DTOUCH_CS=1
+            -DTOUCH_CLK=42
+            -DTOUCH_MOSI=2
+            -DTOUCH_MISO=41
+            -DTOUCH_IRQ=-1
+            -DXPT2046_CS=1
+            -DSPI_TOUCH_FREQUENCY=2000000
             -DSDCARD_CS=10
             -DSDCARD_MOSI=11
             -DSDCARD_SCK=12
